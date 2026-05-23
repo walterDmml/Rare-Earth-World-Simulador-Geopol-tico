@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rare Earth World — Simulador Geopolítico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & VARIÁVEIS ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --petrol:   #0F2A44;
+  --mint:     #2DD4BF;
+  --teal:     #0F766E;
+  --ice:      #F8FAFC;
+  --text:     #1E293B;
+  --muted:    #475569;
+  --light:    #F1F5F9;
+  --border:   #E2E8F0;
+  --yellow:   #F59E0B;
+  --red:      #DC2626;
+  --green-ok: #10B981;
+  --shadow:   0 4px 20px rgba(15,42,68,.10);
+  --shadow-lg:0 12px 40px rgba(15,42,68,.18);
+  --radius:   14px;
+  --r-sm:     8px;
+  --tr:       .28s cubic-bezier(.4,0,.2,1);
+}
+html { scroll-behavior: smooth; }
+body { font-family: 'Inter', sans-serif; background: var(--light); color: var(--text); overflow-x: hidden; }
+
+/* ===== TOPBAR ===== */
+#topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+  background: var(--petrol);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .55rem 2rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,.25);
+}
+.tb-logo { font-family: 'Poppins', sans-serif; font-size: 1rem; font-weight: 800; color: var(--mint); }
+.tb-links { display: flex; gap: 1.2rem; }
+.tb-links a { color: rgba(255,255,255,.6); font-size: .82rem; text-decoration: none; transition: color var(--tr); }
+.tb-links a:hover { color: var(--mint); }
+#tb-country-badge {
+  display: none; align-items: center; gap: .5rem;
+  background: rgba(45,212,191,.15); border: 1px solid rgba(45,212,191,.35);
+  border-radius: 99px; padding: .3rem .9rem;
+  font-size: .82rem; color: var(--mint); font-weight: 600;
+}
+#tb-country-badge.show { display: flex; }
+
+/* ===== HERO ===== */
+#hero {
+  background: linear-gradient(140deg, var(--petrol) 0%, #0a3352 55%, #0a4d48 100%);
+  padding: 8.5rem 2rem 5.5rem;
+  text-align: center; position: relative; overflow: hidden;
+}
+#hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 55% at 50% 110%, rgba(45,212,191,.16), transparent);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-block;
+  background: rgba(45,212,191,.15); border: 1px solid rgba(45,212,191,.4);
+  color: var(--mint); font-size: .75rem; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: .32rem 1rem; border-radius: 99px; margin-bottom: 1.3rem;
+}
+#hero h1 {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(2.3rem, 6vw, 4rem);
+  font-weight: 800; color: #fff;
+  line-height: 1.1; margin-bottom: 1rem;
+}
+#hero h1 span { color: var(--mint); }
+#hero p {
+  color: rgba(255,255,255,.7); font-size: clamp(.9rem, 2vw, 1.1rem);
+  max-width: 580px; margin: 0 auto 2rem; line-height: 1.7;
+}
+.hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.btn-primary {
+  background: var(--mint); color: var(--petrol);
+  font-family: 'Inter', sans-serif; font-size: .92rem; font-weight: 700;
+  padding: .72rem 1.9rem; border-radius: 99px; border: none; cursor: pointer;
+  transition: transform var(--tr), box-shadow var(--tr); text-decoration: none; display: inline-block;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(45,212,191,.4); }
+.btn-secondary {
+  background: transparent; color: #fff;
+  font-family: 'Inter', sans-serif; font-size: .92rem; font-weight: 600;
+  padding: .72rem 1.9rem; border-radius: 99px; border: 1.5px solid rgba(255,255,255,.35);
+  cursor: pointer; transition: all var(--tr); text-decoration: none; display: inline-block;
+}
+.btn-secondary:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.7); }
+
+/* ===== CONTAINER ===== */
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 1.5rem; }
+
+/* ===== SEÇÃO GENÉRICA ===== */
+.section { padding: 4.5rem 1.5rem; }
+.section-inner { max-width: 1160px; margin: 0 auto; }
+.sec-tag {
+  display: inline-block;
+  background: #e0f7f5; color: var(--teal);
+  font-size: .72rem; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase;
+  padding: .27rem .8rem; border-radius: 99px; margin-bottom: .7rem;
+}
+.sec-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(1.5rem, 3.5vw, 2rem); font-weight: 800;
+  color: var(--petrol); margin-bottom: .5rem;
+}
+.sec-sub { color: var(--muted); font-size: .97rem; max-width: 520px; line-height: 1.6; margin-bottom: 2.2rem; }
+
+/* ===== CARDS DE PAÍSES ===== */
+#paises { background: #fff; }
+.countries-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1.2rem;
+}
+.country-card {
+  background: var(--ice); border: 1.5px solid var(--border);
+  border-radius: var(--radius); padding: 1.4rem 1.2rem;
+  cursor: pointer; transition: all var(--tr);
+  display: flex; flex-direction: column;
+}
+.country-card:hover { border-color: var(--mint); box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+.country-card.selected { border-color: var(--mint); background: #e8fdfb; box-shadow: 0 0 0 3px rgba(45,212,191,.25); }
+.c-flag { font-size: 2.5rem; margin-bottom: .7rem; display: block; }
+.c-name { font-family: 'Poppins', sans-serif; font-size: 1.05rem; font-weight: 800; color: var(--petrol); margin-bottom: .3rem; }
+.c-profile { font-size: .82rem; color: var(--muted); line-height: 1.5; margin-bottom: 1rem; flex: 1; }
+.c-stats { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1rem; }
+.c-stat-row { display: flex; align-items: center; justify-content: space-between; font-size: .78rem; }
+.c-stat-label { color: var(--muted); font-weight: 500; }
+.c-stat-dots { display: flex; gap: 3px; }
+.c-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+.c-dot.filled { background: var(--teal); }
+.c-dot.high { background: var(--mint); }
+.btn-select {
+  display: block; width: 100%;
+  background: var(--petrol); color: #fff;
+  font-family: 'Inter', sans-serif; font-size: .85rem; font-weight: 700;
+  padding: .58rem; border-radius: var(--r-sm); border: none; cursor: pointer;
+  transition: background var(--tr);
+}
+.btn-select:hover { background: var(--teal); }
+
+/* ===== PAINEL DA SIMULAÇÃO ===== */
+#simulation-panel {
+  display: none; background: var(--ice);
+  border-top: 3px solid var(--mint);
+}
+#simulation-panel.show { display: block; }
+
+.sim-header {
+  background: var(--petrol); color: #fff;
+  padding: 1.4rem 1.5rem; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+}
+.sim-header-left h2 {
+  font-family: 'Poppins', sans-serif; font-size: 1.2rem; font-weight: 800;
+}
+.sim-header-left p { font-size: .82rem; color: rgba(255,255,255,.6); margin-top: .15rem; }
+.sim-chips { display: flex; gap: .7rem; flex-wrap: wrap; }
+.sim-chip {
+  background: rgba(45,212,191,.15); border: 1px solid rgba(45,212,191,.35);
+  color: var(--mint); font-size: .8rem; font-weight: 600;
+  padding: .3rem .85rem; border-radius: 99px;
+}
+.sim-chip span { color: #fff; }
+
+/* Indicadores */
+.indicators-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem;
+  padding: 1.5rem;
+}
+.indicator-card {
+  background: #fff; border-radius: var(--radius);
+  padding: 1rem 1.1rem; box-shadow: var(--shadow);
+  border-top: 4px solid var(--border);
+}
+.ind-label { font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: .4rem; }
+.ind-icon { font-size: 1.4rem; margin-bottom: .3rem; display: block; }
+.ind-value { font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--petrol); margin-bottom: .5rem; }
+.ind-bar-bg {
+  height: 7px; background: var(--border); border-radius: 99px; overflow: hidden;
+}
+.ind-bar { height: 100%; border-radius: 99px; transition: width .6s ease, background .6s ease; }
+
+/* ===== RODADAS ===== */
+#rounds-area { padding: 1.5rem; }
+.round-card {
+  background: #fff; border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden; margin-bottom: 1.2rem;
+}
+.round-header {
+  background: linear-gradient(135deg, var(--petrol), #104a5a);
+  padding: 1rem 1.4rem; display: flex; align-items: center; gap: .9rem;
+}
+.round-num {
+  background: var(--mint); color: var(--petrol);
+  font-family: 'Poppins', sans-serif; font-weight: 800; font-size: .9rem;
+  width: 36px; height: 36px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; flex-shrink: 0;
+}
+.round-title { color: #fff; font-size: 1rem; font-weight: 700; }
+.round-subtitle { color: rgba(255,255,255,.6); font-size: .8rem; margin-top: .1rem; }
+.round-options { padding: 1.2rem 1.4rem; display: flex; flex-direction: column; gap: .7rem; }
+.option-btn {
+  background: var(--ice); border: 1.5px solid var(--border);
+  border-radius: var(--r-sm); padding: .85rem 1.1rem;
+  cursor: pointer; text-align: left;
+  font-family: 'Inter', sans-serif; font-size: .88rem; color: var(--text);
+  transition: all var(--tr); display: flex; align-items: flex-start; gap: .8rem;
+}
+.option-btn:hover:not(:disabled) { border-color: var(--mint); background: #e8fdfb; }
+.option-btn:disabled { opacity: .55; cursor: default; }
+.option-btn.chosen { border-color: var(--teal); background: #e8fdfb; font-weight: 600; }
+.opt-letter {
+  background: var(--petrol); color: #fff;
+  font-weight: 700; font-size: .78rem;
+  width: 24px; height: 24px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+}
+.opt-text { flex: 1; line-height: 1.5; }
+.opt-effects {
+  display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem;
+}
+.eff-tag {
+  font-size: .72rem; font-weight: 700; padding: .15rem .5rem; border-radius: 99px;
+}
+.eff-pos { background: #d1fae5; color: #065f46; }
+.eff-neg { background: #fee2e2; color: #7f1d1d; }
+
+/* Feedback */
+.round-feedback {
+  display: none; margin: 0 1.4rem 1.2rem;
+  border-radius: var(--r-sm); padding: .9rem 1.1rem;
+  background: #fffbeb; border-left: 4px solid var(--yellow);
+  font-size: .88rem; color: var(--text); line-height: 1.6;
+  animation: fadeIn .3s ease;
+}
+.round-feedback.show { display: block; }
+.round-feedback strong { color: var(--petrol); }
+
+/* ===== RESULTADO FINAL ===== */
+#final-result {
+  display: none; background: #fff;
+  border-top: 3px solid var(--mint);
+  padding: 2.5rem 1.5rem;
+  animation: fadeIn .4s ease;
+}
+#final-result.show { display: block; }
+.result-profile {
+  background: linear-gradient(135deg, var(--petrol), #0d4a47);
+  border-radius: var(--radius); padding: 2rem; color: #fff; text-align: center; margin-bottom: 2rem;
+}
+.result-profile-icon { font-size: 3.5rem; margin-bottom: .7rem; }
+.result-profile h2 { font-family: 'Poppins', sans-serif; font-size: 1.6rem; font-weight: 800; margin-bottom: .5rem; }
+.result-profile p { color: rgba(255,255,255,.72); font-size: .95rem; line-height: 1.6; }
+.result-score-badge {
+  display: inline-block; background: rgba(45,212,191,.2); border: 1px solid rgba(45,212,191,.4);
+  color: var(--mint); font-size: 1.1rem; font-weight: 700;
+  padding: .4rem 1.2rem; border-radius: 99px; margin-top: .9rem;
+}
+
+/* Gráfico CSS */
+.bar-chart { margin-bottom: 2rem; }
+.bar-chart h3 { font-family: 'Poppins', sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--petrol); margin-bottom: 1.1rem; }
+.chart-row { display: flex; align-items: center; gap: 1rem; margin-bottom: .75rem; }
+.chart-label { font-size: .82rem; font-weight: 600; color: var(--muted); width: 160px; flex-shrink: 0; }
+.chart-bar-wrap { flex: 1; background: var(--border); border-radius: 99px; height: 22px; overflow: hidden; }
+.chart-bar { height: 100%; border-radius: 99px; display: flex; align-items: center; justify-content: flex-end; padding-right: .5rem; font-size: .75rem; font-weight: 700; color: #fff; transition: width 1s ease; }
+.chart-val { font-size: .82rem; font-weight: 700; width: 36px; text-align: right; }
+
+.btn-restart {
+  background: var(--petrol); color: #fff;
+  font-family: 'Inter', sans-serif; font-size: .9rem; font-weight: 700;
+  padding: .75rem 2rem; border-radius: 99px; border: none; cursor: pointer;
+  transition: background var(--tr);
+}
+.btn-restart:hover { background: var(--teal); }
+
+/* ===== MAPA MUNDI CONCEITUAL ===== */
+#mapa { background: var(--petrol); }
+#mapa .sec-tag { background: rgba(45,212,191,.2); color: var(--mint); }
+#mapa .sec-title { color: #fff; }
+#mapa .sec-sub { color: rgba(255,255,255,.6); }
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;
+}
+.map-region {
+  border-radius: var(--radius); padding: 1.3rem;
+  border: 1px solid rgba(255,255,255,.1);
+  transition: transform var(--tr), border-color var(--tr);
+}
+.map-region:hover { transform: translateY(-3px); border-color: var(--mint); }
+.map-region.am-sul { background: rgba(45,212,191,.12); }
+.map-region.asia { background: rgba(220,38,38,.12); }
+.map-region.am-norte { background: rgba(59,130,246,.12); }
+.map-region.oceania { background: rgba(245,158,11,.12); }
+.map-region.africa { background: rgba(16,185,129,.12); }
+.region-icon { font-size: 2rem; margin-bottom: .6rem; display: block; }
+.region-name {
+  font-family: 'Poppins', sans-serif; font-size: .95rem; font-weight: 800;
+  color: #fff; margin-bottom: .3rem;
+}
+.region-role {
+  display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  padding: .2rem .6rem; border-radius: 99px; margin-bottom: .6rem;
+}
+.role-min { background: rgba(245,158,11,.25); color: #fcd34d; }
+.role-proc { background: rgba(220,38,38,.25); color: #fca5a5; }
+.role-cons { background: rgba(59,130,246,.25); color: #93c5fd; }
+.role-exp { background: rgba(45,212,191,.25); color: var(--mint); }
+.region-countries { color: rgba(255,255,255,.6); font-size: .82rem; line-height: 1.6; }
+
+/* ===== VOCÊ SABIA? ===== */
+#sabia { background: var(--ice); }
+.sabia-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.1rem;
+}
+.sabia-card {
+  background: #fff; border-radius: var(--radius);
+  padding: 1.3rem; box-shadow: var(--shadow);
+  border-top: 4px solid var(--mint);
+  transition: transform var(--tr);
+}
+.sabia-card:hover { transform: translateY(-3px); }
+.sabia-icon { font-size: 2rem; margin-bottom: .6rem; display: block; }
+.sabia-text { font-size: .88rem; color: var(--text); line-height: 1.6; }
+
+/* ===== DEBATE FINAL ===== */
+#debate {
+  background: linear-gradient(135deg, var(--petrol), #0a3d3a);
+  padding: 5rem 1.5rem; text-align: center;
+}
+#debate h2 { font-family: 'Poppins', sans-serif; font-size: clamp(1.4rem,4vw,2rem); font-weight: 800; color: #fff; margin-bottom: .7rem; }
+#debate p { color: rgba(255,255,255,.65); font-size: .97rem; margin-bottom: 2rem; }
+.debate-box {
+  display: none; max-width: 620px; margin: 1.5rem auto;
+  background: rgba(45,212,191,.12); border: 1px solid rgba(45,212,191,.35);
+  border-radius: var(--radius); padding: 1.5rem 2rem; text-align: left;
+  animation: fadeIn .35s ease;
+}
+.debate-box.show { display: block; }
+.debate-label { font-size: .72rem; font-weight: 700; color: var(--mint); text-transform: uppercase; letter-spacing: 1.5px; display: block; margin-bottom: .6rem; }
+.debate-box p { color: #fff; font-size: 1.05rem; line-height: 1.65; margin-bottom: 0; }
+
+/* ===== MODAL COMO FUNCIONA ===== */
+#how-overlay {
+  display: none; position: fixed; inset: 0; z-index: 1500;
+  background: rgba(10,20,35,.75); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center; padding: 1.5rem;
+}
+#how-overlay.show { display: flex; }
+#how-modal {
+  background: #fff; border-radius: 20px;
+  max-width: 520px; width: 100%; max-height: 88vh; overflow-y: auto;
+  box-shadow: 0 24px 80px rgba(0,0,0,.35);
+  animation: slideUp .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes slideUp { from { opacity:0; transform: translateY(28px) scale(.96); } to { opacity:1; transform: none; } }
+.how-header {
+  background: linear-gradient(135deg, var(--petrol), #0a4d47);
+  padding: 1.6rem 1.8rem; border-radius: 20px 20px 0 0; position: relative;
+}
+.how-close {
+  position: absolute; top: 1rem; right: 1rem;
+  background: rgba(255,255,255,.15); border: none; color: #fff;
+  width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1.1rem;
+  display: flex; align-items: center; justify-content: center; transition: background var(--tr);
+}
+.how-close:hover { background: rgba(255,255,255,.3); }
+.how-header h3 { font-family: 'Poppins', sans-serif; font-size: 1.3rem; font-weight: 800; color: #fff; margin-bottom: .3rem; }
+.how-header p { color: rgba(255,255,255,.65); font-size: .85rem; }
+.how-steps { padding: 1.5rem 1.8rem; display: flex; flex-direction: column; gap: 1rem; }
+.how-step { display: flex; gap: 1rem; align-items: flex-start; }
+.how-num {
+  background: var(--mint); color: var(--petrol);
+  font-family: 'Poppins', sans-serif; font-weight: 800; font-size: .85rem;
+  width: 30px; height: 30px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; flex-shrink: 0;
+}
+.how-step-text strong { display: block; font-size: .9rem; color: var(--petrol); margin-bottom: .2rem; }
+.how-step-text p { font-size: .84rem; color: var(--muted); line-height: 1.5; }
+
+/* ===== FOOTER ===== */
+footer {
+  background: #050d17; color: rgba(255,255,255,.35);
+  text-align: center; padding: 1.6rem; font-size: .8rem;
+}
+footer span { color: var(--mint); }
+
+/* ===== UTILITÁRIOS ===== */
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+.hidden { display: none !important; }
+@media (max-width: 640px) {
+  .tb-links { display: none; }
+  #simulation-panel { font-size: .9rem; }
+  .chart-label { width: 120px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<nav id="topbar" aria-label="Navegação">
+  <div class="tb-logo">🌍 Rare Earth World</div>
+  <div id="tb-country-badge">🚩 <span id="tb-country-name">—</span></div>
+  <div class="tb-links">
+    <a href="#paises">Países</a>
+    <a href="#mapa">Mapa</a>
+    <a href="#sabia">Curiosidades</a>
+    <a href="#debate">Debate</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero" aria-labelledby="hero-title">
+  <div class="hero-badge">BLOCO 2 · GEOPOLÍTICA DAS TERRAS RARAS</div>
+  <h1 id="hero-title">Rare Earth<br><span>World</span></h1>
+  <p>Assuma o controle de um país e tome decisões sobre mineração, tecnologia, comércio e meio ambiente.</p>
+  <div class="hero-btns">
+    <a href="#paises" class="btn-primary">🌐 Iniciar simulação</a>
+    <button class="btn-secondary" id="btn-how">❓ Como funciona</button>
+  </div>
+</section>
+
+<!-- MODAL COMO FUNCIONA -->
+<div id="how-overlay" role="dialog" aria-modal="true">
+  <div id="how-modal">
+    <div class="how-header">
+      <button class="how-close" id="how-close">✕</button>
+      <h3>Como funciona a simulação?</h3>
+      <p>Aprenda em 4 passos simples</p>
+    </div>
+    <div class="how-steps">
+      <div class="how-step"><div class="how-num">1</div><div class="how-step-text"><strong>Escolha seu país</strong><p>Cada país tem um perfil estratégico diferente — reservas minerais, poder tecnológico e dependência de importação.</p></div></div>
+      <div class="how-step"><div class="how-num">2</div><div class="how-step-text"><strong>Tome decisões por rodada</strong><p>5 rodadas cobrindo mineração, tecnologia, comércio, meio ambiente e crise global. Cada escolha tem consequências.</p></div></div>
+      <div class="how-step"><div class="how-num">3</div><div class="how-step-text"><strong>Acompanhe os indicadores</strong><p>Economia, Tecnologia, Meio Ambiente, Relações Internacionais e Satisfação Social sobem e descem a cada decisão.</p></div></div>
+      <div class="how-step"><div class="how-num">4</div><div class="how-step-text"><strong>Veja seu perfil final</strong><p>Ao fim das rodadas, descubra que tipo de nação você construiu e compare seus indicadores em um gráfico.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ESCOLHA SEU PAÍS -->
+<section id="paises" class="section" aria-labelledby="paises-title">
+  <div class="section-inner">
+    <div class="sec-tag">ESCOLHA SEU PAÍS</div>
+    <h2 class="sec-title" id="paises-title">Qual nação você vai liderar?</h2>
+    <p class="sec-sub">Cada país tem forças e desafios únicos na cadeia global das terras raras.</p>
+    <div class="countries-grid" id="countries-container"></div>
+  </div>
+</section>
+
+<!-- PAINEL DA SIMULAÇÃO -->
+<section id="simulation-panel" aria-label="Painel da simulação">
+  <div class="sim-header">
+    <div class="sim-header-left">
+      <h2 id="sim-country-name">—</h2>
+      <p>Simulador Geopolítico · Terras Raras</p>
+    </div>
+    <div class="sim-chips">
+      <div class="sim-chip">Rodada <span id="sim-round">1</span>/5</div>
+      <div class="sim-chip">Orçamento <span id="sim-budget">💰 100</span></div>
+    </div>
+  </div>
+  <div class="indicators-grid" id="indicators-container"></div>
+  <div id="rounds-area"></div>
+  <div id="final-result"></div>
+</section>
+
+<!-- MAPA -->
+<section id="mapa" class="section" aria-labelledby="mapa-title">
+  <div class="section-inner">
+    <div class="sec-tag">MAPA-MÚNDI CONCEITUAL</div>
+    <h2 class="sec-title" id="mapa-title">O Papel de Cada Região</h2>
+    <p class="sec-sub" style="color:rgba(255,255,255,.6)">Quem minera, quem processa, quem consome e quem exporta as terras raras?</p>
+    <div class="map-grid" id="map-container"></div>
+  </div>
+</section>
+
+<!-- VOCÊ SABIA? -->
+<section id="sabia" class="section" aria-labelledby="sabia-title">
+  <div class="section-inner">
+    <div class="sec-tag">VOCÊ SABIA?</div>
+    <h2 class="sec-title" id="sabia-title">Curiosidades sobre Terras Raras</h2>
+    <p class="sec-sub">Fatos surpreendentes que poucos conhecem.</p>
+    <div class="sabia-grid" id="sabia-container"></div>
+  </div>
+</section>
+
+<!-- DEBATE FINAL -->
+<section id="debate" aria-labelledby="debate-title">
+  <div class="sec-tag" style="background:rgba(45,212,191,.2);color:var(--mint);display:inline-block;margin-bottom:1rem;">DEBATE EM SALA</div>
+  <h2 id="debate-title">Gerar Pergunta para Debate</h2>
+  <p>Use as perguntas abaixo para provocar reflexão e discussão em grupo.</p>
+  <button class="btn-primary" id="btn-debate">🎲 Gerar debate</button>
+  <div class="debate-box" id="debate-box">
+    <span class="debate-label">💬 Pergunta para debate</span>
+    <p id="debate-text"></p>
+  </div>
+</section>
+
+<footer>
+  <p>Rare Earth World · Simulador Geopolítico para o Ensino Médio · Feito com <span>♥</span></p>
+</footer>
+
+<script>
+// ===================== DADOS =====================
+
+const countries = [
+  {
+    id:'br', flag:'🇧🇷', name:'Brasil',
+    profile:'Grande potencial mineral com tecnologia em desenvolvimento. Segundo maior produtor mundial de nióbio.',
+    stats:{ reservas:4, tecnologia:2, dependencia:3 },
+    base:{ eco:55, tec:35, amb:70, rel:50, soc:60 }
+  },
+  {
+    id:'cn', flag:'🇨🇳', name:'China',
+    profile:'Domina o processamento e exportação mundial. Controla cerca de 60% da produção global.',
+    stats:{ reservas:5, tecnologia:5, dependencia:1 },
+    base:{ eco:80, tec:75, amb:30, rel:55, soc:45 }
+  },
+  {
+    id:'us', flag:'🇺🇸', name:'Estados Unidos',
+    profile:'Alta demanda tecnológica e busca por independência mineral. Reativou minas próprias recentemente.',
+    stats:{ reservas:3, tecnologia:5, dependencia:4 },
+    base:{ eco:75, tec:85, amb:55, rel:70, soc:65 }
+  },
+  {
+    id:'au', flag:'🇦🇺', name:'Austrália',
+    profile:'Mineração forte com política ambiental rígida. Parceiro estratégico do ocidente.',
+    stats:{ reservas:4, tecnologia:4, dependencia:2 },
+    base:{ eco:65, tec:60, amb:75, rel:70, soc:70 }
+  },
+  {
+    id:'cd', flag:'🇨🇩', name:'R. D. do Congo',
+    profile:'Riqueza mineral excepcional, com desafios sociais e ambientais significativos.',
+    stats:{ reservas:5, tecnologia:1, dependencia:2 },
+    base:{ eco:35, tec:20, amb:60, rel:35, soc:30 }
+  }
+];
+
+const rounds = [
+  {
+    num: 1, title: 'Rodada 1 — Mineração', subtitle: 'Como você vai explorar os recursos do subsolo?',
+    options: [
+      {
+        letter:'A', text:'Expandir mineração rapidamente',
+        effects:{ eco:+20, tec:+10, amb:-25, rel:-5, soc:-10 },
+        feedback:'Sua decisão acelerou o crescimento econômico no curto prazo, mas causou danos ambientais graves e gerou protestos populares contra o desmatamento e a contaminação da água.'
+      },
+      {
+        letter:'B', text:'Mineração com controle ambiental',
+        effects:{ eco:+10, tec:+5, amb:-5, rel:+10, soc:+5 },
+        feedback:'A mineração responsável trouxe crescimento moderado e ganhou reconhecimento internacional. A sociedade aprova a abordagem equilibrada, embora o ritmo de desenvolvimento seja mais lento.'
+      },
+      {
+        letter:'C', text:'Reduzir exploração e investir em reciclagem',
+        effects:{ eco:-5, tec:+10, amb:+20, soc:+10, rel:+5 },
+        feedback:'Apostar na reciclagem de eletrônicos reduziu a dependência de mineração nova. Houve queda econômica inicial, mas o ganho ambiental e tecnológico posicionou o país como referência sustentável.'
+      }
+    ]
+  },
+  {
+    num: 2, title: 'Rodada 2 — Tecnologia', subtitle: 'Em qual setor tecnológico você vai concentrar investimentos?',
+    options: [
+      {
+        letter:'A', text:'Investir em baterias e carros elétricos',
+        effects:{ eco:+15, tec:+20, amb:+10, rel:+5, soc:+10 },
+        feedback:'O investimento em mobilidade elétrica impulsionou a tecnologia nacional e melhorou o meio ambiente. O país ganhou prestígio internacional como referência em energia limpa.'
+      },
+      {
+        letter:'B', text:'Investir em eletrônicos e semicondutores',
+        effects:{ eco:+20, tec:+25, amb:-5, rel:+10, soc:+5 },
+        feedback:'O salto nos semicondutores colocou o país em destaque no mercado global de tecnologia. O crescimento econômico foi expressivo, mas a demanda por minerais raros aumentou os impactos ambientais.'
+      },
+      {
+        letter:'C', text:'Investir em pesquisa científica e educação',
+        effects:{ eco:-5, tec:+15, amb:+5, rel:+10, soc:+15 },
+        feedback:'O investimento em ciência e educação fortaleceu a base técnica do país a longo prazo. A satisfação social disparou. Economicamente, os resultados serão colhidos nas próximas gerações.'
+      }
+    ]
+  },
+  {
+    num: 3, title: 'Rodada 3 — Comércio Internacional', subtitle: 'Como você vai se posicionar no mercado global?',
+    options: [
+      {
+        letter:'A', text:'Exportar matéria-prima',
+        effects:{ eco:+20, tec:-10, amb:-5, rel:+5, soc:+5 },
+        feedback:'A exportação de matéria-prima gerou receita imediata, mas manteve o país dependente de outros para o processamento. A falta de agregação de valor limitou o desenvolvimento tecnológico.'
+      },
+      {
+        letter:'B', text:'Criar indústria nacional de processamento',
+        effects:{ eco:+10, tec:+20, amb:-10, rel:-5, soc:+10 },
+        feedback:'Desenvolver a cadeia produtiva localmente aumentou o valor agregado e a autossuficiência. Houve tensão com países importadores de matéria-prima, mas a tecnologia nacional avançou.'
+      },
+      {
+        letter:'C', text:'Firmar acordos internacionais',
+        effects:{ eco:+10, tec:+10, amb:+5, rel:+25, soc:+5 },
+        feedback:'Os acordos multilaterais posicionaram o país como parceiro estratégico confiável. As relações internacionais se fortaleceram muito, abrindo portas para transferência de tecnologia e investimentos.'
+      }
+    ]
+  },
+  {
+    num: 4, title: 'Rodada 4 — Meio Ambiente', subtitle: 'Como você vai lidar com os impactos da mineração?',
+    options: [
+      {
+        letter:'A', text:'Priorizar lucro imediato sem restrições',
+        effects:{ eco:+20, tec:+5, amb:-30, rel:-10, soc:-15 },
+        feedback:'O lucro imediato foi alto, mas os danos ambientais foram severos. Protestos internacionais e sanções prejudicaram a imagem do país. A insatisfação social cresceu com a degradação das comunidades locais.'
+      },
+      {
+        letter:'B', text:'Criar sistema de fiscalização ambiental',
+        effects:{ eco:-5, tec:+5, amb:+25, rel:+10, soc:+15 },
+        feedback:'A fiscalização ambiental reduziu a lucratividade de curto prazo, mas criou um modelo respeitado internacionalmente. A satisfação social aumentou com a melhora na qualidade ambiental das regiões mineradoras.'
+      },
+      {
+        letter:'C', text:'Programa de reciclagem de eletrônicos',
+        effects:{ eco:+5, tec:+15, amb:+20, rel:+5, soc:+10 },
+        feedback:'A reciclagem de eletrônicos criou uma nova cadeia econômica, reduziu resíduos tóxicos e gerou empregos especializados. O impacto ambiental melhorou e a tecnologia avançou de forma sustentável.'
+      }
+    ]
+  },
+  {
+    num: 5, title: 'Rodada 5 — Crise Global', subtitle: 'O mercado global de terras raras entrou em crise. Qual é sua resposta?',
+    options: [
+      {
+        letter:'A', text:'Controlar exportações e valorizar o produto',
+        effects:{ eco:+15, tec:0, amb:+5, rel:-20, soc:+5 },
+        feedback:'O controle das exportações enriqueceu o país no curto prazo, mas gerou tensões diplomáticas severas. Países dependentes reagiram com sanções e boicotes, isolando o país no cenário internacional.'
+      },
+      {
+        letter:'B', text:'Cooperar internacionalmente para estabilizar o mercado',
+        effects:{ eco:+5, tec:+15, amb:+10, rel:+25, soc:+10 },
+        feedback:'A cooperação internacional foi decisiva para estabilizar o mercado e ganhar aliados estratégicos. O país se consolidou como líder diplomático responsável, abrindo parcerias tecnológicas valiosas.'
+      },
+      {
+        letter:'C', text:'Aumentar produção interna para suprir a demanda',
+        effects:{ eco:+20, tec:+10, amb:-20, rel:0, soc:-5 },
+        feedback:'A superprodução atendeu a demanda global e gerou ganhos econômicos expressivos. Contudo, os danos ambientais se intensificaram e a insatisfação social cresceu nas regiões de mineração intensa.'
+      }
+    ]
+  }
+];
+
+const regions = [
+  {
+    cls:'am-sul', icon:'🌿', name:'América do Sul',
+    roleLabel:'Mineração & Potencial', roleCls:'role-min',
+    desc:'Brasil e Chile possuem grandes reservas. O Brasil é o 2° maior produtor mundial de nióbio e tem jazidas de terras raras pouco exploradas.'
+  },
+  {
+    cls:'asia', icon:'🏭', name:'Ásia',
+    roleLabel:'Processamento & Domínio', roleCls:'role-proc',
+    desc:'China domina ~60% da produção e quase todo o processamento. Outros países como Mianmar e Índia são produtores secundários importantes.'
+  },
+  {
+    cls:'am-norte', icon:'💻', name:'América do Norte',
+    roleLabel:'Consumo & Tecnologia', roleCls:'role-cons',
+    desc:'EUA é o maior consumidor e está reativando mineração própria (mina Mountain Pass). Desenvolve políticas de independência mineral.'
+  },
+  {
+    cls:'oceania', icon:'⛏️', name:'Oceania',
+    roleLabel:'Mineração & Exportação', roleCls:'role-exp',
+    desc:'Austrália possui grandes reservas e regras ambientais rígidas. É parceira estratégica dos países ocidentais na diversificação da cadeia.'
+  },
+  {
+    cls:'africa', icon:'💎', name:'África',
+    roleLabel:'Reservas & Desafios', roleCls:'role-min',
+    desc:'Congo, Burundi e África do Sul têm imensas reservas. Enfrentam desafios de governança, conflitos e pressão ambiental nas regiões de extração.'
+  }
+];
+
+const sabias = [
+  { icon:'💡', text:'Terras raras <strong>não são necessariamente raras</strong> na crosta terrestre — são difíceis de encontrar em concentrações economicamente viáveis e muito difíceis de separar umas das outras.' },
+  { icon:'🧲', text:'Um único ímã de neodímio-ferro-boro, do tamanho de um cubo de gelo, pode <strong>levantar mais de 300 vezes seu próprio peso</strong> — tecnologia impossível sem terras raras.' },
+  { icon:'📱', text:'Um smartphone típico contém traços de pelo menos <strong>8 terras raras diferentes</strong> — do néodimio nos alto-falantes ao európio e térbio nas cores do display.' },
+  { icon:'♻️', text:'A reciclagem de eletrônicos descartados pode fornecer parte dos elementos necessários, <strong>reduzindo até 40% da dependência por mineração nova</strong> em cenários sustentáveis.' },
+  { icon:'🌊', text:'A mineração de terras raras gera, em média, <strong>2.000 toneladas de resíduos tóxicos</strong> para cada tonelada de elemento extraído, incluindo materiais levemente radioativos.' },
+  { icon:'🗺️', text:'A China controla cerca de <strong>60% da produção mundial</strong> de terras raras e quase 90% do processamento — tornando-a uma peça geopolítica central no mundo tecnológico.' },
+  { icon:'🚗', text:'Um carro elétrico usa de <strong>2 a 5 kg de terras raras</strong> em seus motores e baterias — mais de 10 vezes o que existe em um celular comum.' },
+  { icon:'🌬️', text:'Uma turbina eólica de 3 MW utiliza até <strong>600 kg de ímãs de terras raras</strong> em seus geradores, tornando-os essenciais para a própria transição energética "verde".' }
+];
+
+const debateQuestions = [
+  'Um país deve priorizar lucro imediato ou preservação ambiental ao explorar suas reservas de terras raras? Justifique com exemplos.',
+  'É melhor exportar matéria-prima e ganhar dinheiro rápido, ou investir anos para desenvolver uma indústria nacional de processamento?',
+  'A tecnologia verde (carros elétricos, energia solar) pode existir sem mineração intensa? Qual é a contradição aqui?',
+  'Como o Brasil, com suas reservas minerais, poderia se posicionar de forma estratégica e sustentável na cadeia global das terras raras?',
+  'A China controla grande parte do fornecimento de terras raras. Isso é um problema global? Como outros países podem responder?',
+  'Se os celulares durassem 10 anos e fossem fáceis de reciclar, isso mudaria a necessidade de mineração? Argumente.',
+  'Quem tem mais responsabilidade pelos impactos da mineração de terras raras — os países que extraem ou os que consomem a tecnologia?',
+  'Vale sacrificar o meio ambiente de uma região para garantir a prosperidade econômica do país inteiro? Quais são os limites éticos?'
+];
+
+// ===================== ESTADO DA SIMULAÇÃO =====================
+let simState = {
+  country: null,
+  round: 0,
+  indicators: { eco:0, tec:0, amb:0, rel:0, soc:0 },
+  budget: 100,
+  choices: []
+};
+
+// ===================== RENDERIZAÇÃO INICIAL =====================
+function renderCountries() {
+  const c = document.getElementById('countries-container');
+  c.innerHTML = countries.map(co => {
+    const dots = (val, max=5) => Array.from({length:max}, (_,i) =>
+      `<div class="c-dot ${i < val ? (val >= 4 ? 'high' : 'filled') : ''}"></div>`
+    ).join('');
+    return `
+    <div class="country-card" data-id="${co.id}" role="button" tabindex="0" aria-label="Selecionar ${co.name}">
+      <span class="c-flag">${co.flag}</span>
+      <div class="c-name">${co.name}</div>
+      <div class="c-profile">${co.profile}</div>
+      <div class="c-stats">
+        <div class="c-stat-row"><span class="c-stat-label">Reservas minerais</span><div class="c-stat-dots">${dots(co.stats.reservas)}</div></div>
+        <div class="c-stat-row"><span class="c-stat-label">Poder tecnológico</span><div class="c-stat-dots">${dots(co.stats.tecnologia)}</div></div>
+        <div class="c-stat-row"><span class="c-stat-label">Depend. importação</span><div class="c-stat-dots">${dots(co.stats.dependencia)}</div></div>
+      </div>
+      <button class="btn-select" data-id="${co.id}">Selecionar país</button>
+    </div>`;
+  }).join('');
+}
+
+function renderRegions() {
+  document.getElementById('map-container').innerHTML = regions.map(r => `
+    <div class="map-region ${r.cls}">
+      <span class="region-icon">${r.icon}</span>
+      <div class="region-name">${r.name}</div>
+      <span class="region-role ${r.roleCls}">${r.roleLabel}</span>
+      <p class="region-countries">${r.desc}</p>
+    </div>`).join('');
+}
+
+function renderSabias() {
+  document.getElementById('sabia-container').innerHTML = sabias.map(s => `
+    <div class="sabia-card">
+      <span class="sabia-icon">${s.icon}</span>
+      <p class="sabia-text">${s.text}</p>
+    </div>`).join('');
+}
+
+// ===================== INICIAR SIMULAÇÃO =====================
+function selectCountry(id) {
+  const co = countries.find(c => c.id === id);
+  if (!co) return;
+
+  document.querySelectorAll('.country-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll(`.country-card[data-id="${id}"]`).forEach(c => c.classList.add('selected'));
+
+  simState.country = co;
+  simState.round = 0;
+  simState.budget = 100;
+  simState.indicators = { ...co.base };
+  simState.choices = [];
+
+  document.getElementById('sim-country-name').textContent = co.flag + ' ' + co.name;
+  document.getElementById('tb-country-name').textContent = co.flag + ' ' + co.name;
+  document.getElementById('tb-country-badge').classList.add('show');
+
+  renderIndicators();
+  renderRounds();
+  document.getElementById('final-result').classList.remove('show');
+  document.getElementById('final-result').innerHTML = '';
+
+  const panel = document.getElementById('simulation-panel');
+  panel.classList.add('show');
+  setTimeout(() => panel.scrollIntoView({ behavior:'smooth', block:'start' }), 100);
+}
+
+// ===================== INDICADORES =====================
+const indConfig = [
+  { key:'eco', label:'Economia',               icon:'💰', hi:'#10b981', mid:'#f59e0b', lo:'#ef4444' },
+  { key:'tec', label:'Tecnologia',             icon:'🔬', hi:'#3b82f6', mid:'#8b5cf6', lo:'#6366f1' },
+  { key:'amb', label:'Meio Ambiente',          icon:'🌿', hi:'#10b981', mid:'#f59e0b', lo:'#ef4444' },
+  { key:'rel', label:'Relações Internac.',     icon:'🤝', hi:'#06b6d4', mid:'#f59e0b', lo:'#ef4444' },
+  { key:'soc', label:'Satisfação Social',      icon:'👥', hi:'#a855f7', mid:'#f59e0b', lo:'#ef4444' }
+];
+
+function barColor(val, cfg) {
+  if (val >= 60) return cfg.hi;
+  if (val >= 35) return cfg.mid;
+  return cfg.lo;
+}
+
+function clamp(v) { return Math.max(0, Math.min(100, v)); }
+
+function renderIndicators() {
+  document.getElementById('sim-round').textContent = simState.round + 1 > 5 ? 5 : simState.round + 1;
+  document.getElementById('sim-budget').textContent = '💰 ' + simState.budget;
+  document.getElementById('indicators-container').innerHTML = indConfig.map(cfg => {
+    const val = clamp(simState.indicators[cfg.key]);
+    const col = barColor(val, cfg);
+    return `
+    <div class="indicator-card" style="border-top-color:${col}">
+      <div class="ind-label">${cfg.label}</div>
+      <span class="ind-icon">${cfg.icon}</span>
+      <div class="ind-value">${val}</div>
+      <div class="ind-bar-bg"><div class="ind-bar" style="width:${val}%;background:${col}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ===================== RODADAS =====================
+function renderRounds() {
+  const area = document.getElementById('rounds-area');
+  area.innerHTML = rounds.map((r, ri) => {
+    const done = ri < simState.round;
+    const active = ri === simState.round;
+    const chosenIdx = simState.choices[ri] !== undefined ? simState.choices[ri] : -1;
+    return `
+    <div class="round-card" id="round-card-${ri}">
+      <div class="round-header">
+        <div class="round-num">${r.num}</div>
+        <div>
+          <div class="round-title">${r.title}</div>
+          <div class="round-subtitle">${r.subtitle}</div>
+        </div>
+      </div>
+      <div class="round-options">
+        ${r.options.map((opt, oi) => {
+          const effTags = Object.entries(opt.effects).map(([k,v]) => {
+            const label = {eco:'Economia',tec:'Tecnologia',amb:'Meio Ambiente',rel:'Relações',soc:'Social'}[k];
+            return `<span class="eff-tag ${v>0?'eff-pos':'eff-neg'}">${v>0?'+':''}${v} ${label}</span>`;
+          }).join('');
+          const chosen = chosenIdx === oi ? 'chosen' : '';
+          const disabled = (done || !active) ? 'disabled' : '';
+          return `
+          <button class="option-btn ${chosen}" data-round="${ri}" data-opt="${oi}" ${disabled}>
+            <div class="opt-letter">${opt.letter}</div>
+            <div class="opt-text">
+              ${opt.text}
+              ${(done && chosenIdx === oi) ? `<div class="opt-effects">${effTags}</div>` : ''}
+            </div>
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="round-feedback ${done && simState.choices[ri] !== undefined ? 'show' : ''}" id="feedback-${ri}">
+        ${done && simState.choices[ri] !== undefined ? '<strong>📋 Resultado:</strong> ' + r.options[simState.choices[ri]].feedback : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function chooseOption(roundIdx, optIdx) {
+  if (roundIdx !== simState.round) return;
+  const r = rounds[roundIdx];
+  const opt = r.options[optIdx];
+
+  simState.choices[roundIdx] = optIdx;
+  Object.entries(opt.effects).forEach(([k,v]) => {
+    simState.indicators[k] = clamp(simState.indicators[k] + v);
+  });
+  simState.budget = Math.max(0, simState.budget - 20);
+  simState.round++;
+
+  renderIndicators();
+  renderRounds();
+
+  if (simState.round >= rounds.length) {
+    setTimeout(showFinalResult, 600);
+  }
+}
+
+// ===================== RESULTADO FINAL =====================
+const profiles = [
+  {
+    id:'sustentavel', icon:'🌱', name:'Potência Tecnológica Sustentável',
+    test: s => s.tec >= 65 && s.amb >= 60,
+    desc:'Parabéns! Você equilibrou avanço tecnológico com responsabilidade ambiental. Seu país é referência global em desenvolvimento sustentável e atrai parcerias de alto valor.'
+  },
+  {
+    id:'lider', icon:'🤝', name:'Líder Cooperativo',
+    test: s => s.rel >= 75 && s.soc >= 60,
+    desc:'Seu país se tornou um ator central na diplomacia global das terras raras. A cooperação multilateral e a satisfação social elevada garantem estabilidade e influência duradoura.'
+  },
+  {
+    id:'poluidor', icon:'🏭', name:'Potência Poluidora',
+    test: s => s.eco >= 65 && s.amb < 40,
+    desc:'O crescimento econômico foi intenso, mas às custas do meio ambiente. Seu país enfrenta críticas internacionais, passivos ambientais graves e pressão social crescente.'
+  },
+  {
+    id:'dependente', icon:'📦', name:'Exportador Dependente',
+    test: s => s.eco >= 65 && s.tec < 50,
+    desc:'Você gerou receita exportando matéria-prima, mas o país ficou preso na base da cadeia produtiva. A dependência tecnológica externa é o maior desafio para o futuro.'
+  },
+  {
+    id:'crise', icon:'⚠️', name:'País em Crise',
+    test: s => (s.eco + s.tec + s.amb + s.rel + s.soc) / 5 < 45,
+    desc:'As decisões tomadas levaram o país a uma situação difícil. A combinação de problemas econômicos, ambientais e sociais exige uma revisão completa da estratégia nacional.'
+  },
+  {
+    id:'equilibrado', icon:'⚖️', name:'Nação Equilibrada',
+    test: () => true,
+    desc:'Você tomou decisões moderadas que mantiveram o país estável em diversas frentes. Nenhum indicador colapso, mas também não houve destaque em nenhuma área específica.'
+  }
+];
+
+function showFinalResult() {
+  const s = simState.indicators;
+  const profile = profiles.find(p => p.test(s)) || profiles[profiles.length - 1];
+  const avg = Math.round((s.eco + s.tec + s.amb + s.rel + s.soc) / 5);
+
+  const chartRows = indConfig.map(cfg => {
+    const val = clamp(s[cfg.key]);
+    const col = barColor(val, cfg);
+    return `
+    <div class="chart-row">
+      <div class="chart-label">${cfg.icon} ${cfg.label}</div>
+      <div class="chart-bar-wrap">
+        <div class="chart-bar" style="width:${val}%;background:${col}">${val >= 20 ? val : ''}</div>
+      </div>
+      <div class="chart-val" style="color:${col}">${val}</div>
+    </div>`;
+  }).join('');
+
+  const fr = document.getElementById('final-result');
+  fr.innerHTML = `
+    <div class="wrap">
+      <div class="result-profile">
+        <div class="result-profile-icon">${profile.icon}</div>
+        <h2>${profile.name}</h2>
+        <p>${profile.desc}</p>
+        <div class="result-score-badge">⭐ Pontuação média: ${avg}/100</div>
+      </div>
+      <div class="bar-chart">
+        <h3>📊 Seus indicadores finais</h3>
+        ${chartRows}
+      </div>
+      <div style="text-align:center;margin-top:1.5rem">
+        <button class="btn-restart" id="btn-restart">🔄 Jogar novamente</button>
+      </div>
+    </div>`;
+  fr.classList.add('show');
+
+  // Animar barras
+  setTimeout(() => {
+    document.querySelectorAll('.chart-bar').forEach(b => {
+      const w = b.style.width; b.style.width = '0';
+      requestAnimationFrame(() => { b.style.transition='width 1s ease'; b.style.width = w; });
+    });
+  }, 100);
+
+  fr.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+// ===================== EVENTOS =====================
+document.addEventListener('DOMContentLoaded', () => {
+  renderCountries();
+  renderRegions();
+  renderSabias();
+
+  // Seleção de país
+  document.getElementById('countries-container').addEventListener('click', e => {
+    const btn = e.target.closest('[data-id]');
+    if (btn) selectCountry(btn.dataset.id);
+  });
+  document.getElementById('countries-container').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const card = e.target.closest('.country-card');
+      if (card) selectCountry(card.dataset.id);
+    }
+  });
+
+  // Opções de rodada
+  document.getElementById('rounds-area').addEventListener('click', e => {
+    const btn = e.target.closest('.option-btn');
+    if (btn && !btn.disabled) {
+      chooseOption(parseInt(btn.dataset.round), parseInt(btn.dataset.opt));
+    }
+  });
+
+  // Reiniciar
+  document.getElementById('final-result').addEventListener('click', e => {
+    if (e.target.id === 'btn-restart') {
+      document.getElementById('simulation-panel').classList.remove('show');
+      document.getElementById('final-result').classList.remove('show');
+      document.getElementById('tb-country-badge').classList.remove('show');
+      document.querySelectorAll('.country-card').forEach(c => c.classList.remove('selected'));
+      simState = { country:null, round:0, indicators:{}, budget:100, choices:[] };
+      document.getElementById('paises').scrollIntoView({ behavior:'smooth' });
+    }
+  });
+
+  // Debate
+  document.getElementById('btn-debate').addEventListener('click', () => {
+    const box = document.getElementById('debate-box');
+    const rnd = debateQuestions[Math.floor(Math.random() * debateQuestions.length)];
+    document.getElementById('debate-text').textContent = rnd;
+    box.classList.add('show');
+    box.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  });
+
+  // Modal como funciona
+  document.getElementById('btn-how').addEventListener('click', () => {
+    document.getElementById('how-overlay').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  });
+  const closeHow = () => {
+    document.getElementById('how-overlay').classList.remove('show');
+    document.body.style.overflow = '';
+  };
+  document.getElementById('how-close').addEventListener('click', closeHow);
+  document.getElementById('how-overlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('how-overlay')) closeHow();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHow(); });
+
+  // Hero "Iniciar simulação"
+  document.querySelector('.btn-primary[href="#paises"]')?.addEventListener('click', e => {
+    e.preventDefault();
+    document.getElementById('paises').scrollIntoView({ behavior:'smooth' });
+  });
+});
+</script>
+</body>
+</html>
